@@ -3,84 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Word Loom</title>
+<title>Word Loom — trace words, spend letters</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="app">
+  <header class="head">
+    <h1 class="brand">Word Loom</h1>
+    <p class="rule">Trace a word through touching tiles — <b>every letter you weave is spent</b>. Light six threads before the loom’s tension snaps.</p>
+    <p class="keys"><span>Drag across tiles</span><span>or type letters</span><span><kbd>Enter</kbd> weaves</span><span><kbd>Backspace</kbd> pulls back</span><span><kbd>Esc</kbd> clears</span></p>
+  </header>
 
-<header class="topbar">
-  <div class="brand">
-    <h1>Word Loom</h1>
-    <p class="rule">Trace a word through <b>touching</b> letters &mdash; three or more, no repeats. Every word lights one thread; light ten before the tension runs out.</p>
-  </div>
-  <div class="tally">
-    <div class="tally-cell"><span class="k">Threads</span><span class="v" id="tally-threads">0 / 10</span></div>
-    <div class="tally-cell"><span class="k">Score</span><span class="v" id="tally-score">0</span></div>
-  </div>
-</header>
-
-<main class="stage">
-  <div class="board-wrap">
-    <canvas id="loom" width="1120" height="1120" aria-label="The loom: a six by six grid of letters"></canvas>
-    <p class="trace-line"><span class="k">tracing</span> <span id="trace">&mdash;</span></p>
-  </div>
-
-  <aside class="rail">
-    <section class="card">
-      <h2>Tension <span id="tension-pct">100%</span></h2>
-      <div class="meter"><i id="tension-fill"></i></div>
-      <p class="note">Woven words pay tension back; longer words pay more, and a snapped thread costs three. At zero the loom jams.</p>
+  <main class="desk">
+    <section class="loom">
+      <div id="board" class="board" role="grid" aria-label="Six by six letter loom"></div>
+      <svg id="threads" class="threads" viewBox="0 0 508 508" aria-hidden="true"></svg>
     </section>
 
-    <section class="card">
-      <h2>Live feedback</h2>
-      <p id="feedback" class="feedback idle">Draw a word to begin.</p>
-    </section>
+    <aside class="rack">
+      <h2 class="rack-title">Threads <span id="goal" class="count">0 / 6</span></h2>
+      <ol id="slots" class="slots"></ol>
 
-    <section class="card grow">
-      <h2>Woven threads</h2>
-      <ol id="woven" class="woven"></ol>
-    </section>
-  </aside>
-</main>
+      <div class="meter" id="meter">
+        <div class="meter-head"><span>Tension</span><span id="tension-num">0</span></div>
+        <div class="meter-track"><div id="tension-fill" class="meter-fill"></div></div>
+      </div>
 
-<footer class="controls">
-  <span><kbd>drag</kbd> across letters</span>
-  <span><kbd>space</kbd> start / weave</span>
-  <span><kbd>&larr;&uarr;&darr;&rarr;</kbd> trace</span>
-  <span><kbd>backspace</kbd> undo</span>
-  <span><kbd>esc</kbd> clear</span>
-</footer>
+      <dl class="stats">
+        <div><dt>Score</dt><dd id="score">0</dd></div>
+        <div><dt>Words hiding here</dt><dd id="hidden">—</dd></div>
+      </dl>
 
-<div class="veil" id="title-veil">
-  <div class="sheet">
-    <p class="eyebrow">a word game for one pair of hands</p>
-    <h2>Word Loom</h2>
-    <p class="lede">Six by six letters are strung like a warp. Drag a path across letters that <b>touch</b> &mdash; sideways, up, down or diagonally &mdash; and spell a word. Each word you weave lights one thread of the pattern; a word that isn&rsquo;t there snaps its thread back.</p>
-    <ul class="howto">
-      <li><b>Weave ten threads</b> to finish the cloth.</li>
-      <li><b>Tension</b> drains while you think &mdash; every word gives it back.</li>
-      <li><b>No repeats:</b> a letter tile once per word, and each word once per cloth.</li>
-    </ul>
-    <button id="start" type="button">Start weaving</button>
+      <ul id="log" class="log" aria-live="polite"></ul>
+    </aside>
+  </main>
+
+  <footer class="status">
+    <span id="trace" class="trace">—</span>
+    <span id="message" class="message">Drag from any letter to begin.</span>
+  </footer>
+
+  <div class="overlay" id="overlay">
+    <div class="card" id="title-card">
+      <p class="eyebrow">a small word game · one loom, six threads</p>
+      <h2 class="title">Word Loom</h2>
+      <p class="lede">The loom holds forty-nine letters. You weave words by tracing tiles that touch — and every letter a woven word uses is spent for good.</p>
+      <ol class="rules">
+        <li><b>Trace.</b> A word of four or five letters. Each tile must touch the one before it, corners count, and one tile can be used once in a word.</li>
+        <li><b>Spend.</b> Woven letters leave the loom. The board is the scarce thing — plan a path through it before the easy letters are gone.</li>
+        <li><b>Light six threads.</b> Every woven word lights one. Wrong words tighten the tension bar; good words ease it.</li>
+      </ol>
+      <p class="controls">Drag with the mouse across the letters, or type them. <kbd>Enter</kbd> weaves the traced word, <kbd>Backspace</kbd> pulls back a letter, <kbd>Esc</kbd> clears the trace. Release a trace of four or more letters and it weaves itself.</p>
+      <button id="start" class="play" type="button">Open the loom</button>
+      <p class="note">About three minutes · a fresh loom each run · no timer to read, just tension</p>
+    </div>
+
+    <div class="card" id="end-card" hidden>
+      <p class="eyebrow" id="end-eyebrow">the loom rests</p>
+      <h2 class="title" id="end-title">Loom snapped</h2>
+      <p class="lede" id="end-lede"></p>
+      <ul id="end-words" class="end-words"></ul>
+      <p class="end-score">Score <b id="end-score">0</b></p>
+      <button id="again" class="play" type="button">Weave another loom</button>
+    </div>
   </div>
 </div>
-
-<div class="veil hidden" id="end-veil">
-  <div class="sheet">
-    <p class="eyebrow" id="end-eyebrow">the pattern is finished</p>
-    <h2 id="end-title">Ten threads woven</h2>
-    <p class="lede" id="end-lede"></p>
-    <dl class="stats">
-      <div><dt>Score</dt><dd id="end-score">0</dd></div>
-      <div><dt>Words</dt><dd id="end-words">0</dd></div>
-      <div><dt>Longest</dt><dd id="end-longest">&mdash;</dd></div>
-    </dl>
-    <button id="again" type="button">Play again</button>
-  </div>
-</div>
-
-<script src="words.js"></script>
-<script src="game.js"></script>
+<script src="game.js" defer></script>
 </body>
 </html>

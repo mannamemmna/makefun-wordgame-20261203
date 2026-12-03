@@ -1,0 +1,4 @@
+# local hand-in output (main.ts writes to /output when the judge runs it)
+out/
+node_modules/
+.DS_Store
